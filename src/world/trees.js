@@ -82,6 +82,7 @@ function crossGeometry() {
     // 法線一律朝上偏外，讓受光均勻、不會一片亮一片黑
     for (let i = 0; i < 4; i++) nrm.push(0, 1, 0);
     idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+    idx.push(o, o + 2, o + 1, o, o + 3, o + 2); // 背面另做一份（法線同樣朝上）：雙面材質會把背面的法線翻成朝下，從背後看就變成全黑
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -114,7 +115,7 @@ export function buildTrees(spots) {
       map: drawTree(kind, seed),
       alphaTest: 0.3,
       alphaToCoverage: true,
-      side: THREE.DoubleSide,
+      side: THREE.FrontSide,
       roughness: 1,
       metalness: 0,
     });
@@ -181,6 +182,7 @@ export function buildGrass(spots) {
     uv.push(0, 0, 1, 0, 1, 1, 0, 1);
     for (let i = 0; i < 4; i++) nrm.push(0, 1, 0);
     idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+    idx.push(o, o + 2, o + 1, o, o + 3, o + 2); // 背面另做一份（法線同樣朝上）：雙面材質會把背面的法線翻成朝下，從背後看就變成全黑
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -193,7 +195,7 @@ export function buildGrass(spots) {
   const p = new THREE.Vector3();
   [5, 19].forEach((seed, vi) => {
     const mine = spots.filter((t) => (t.v < 0.5 ? 0 : 1) === vi);
-    const mat = new THREE.MeshStandardMaterial({ map: drawGrass(seed), alphaTest: 0.35, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 1, metalness: 0 });
+    const mat = new THREE.MeshStandardMaterial({ map: drawGrass(seed), alphaTest: 0.35, alphaToCoverage: true, side: THREE.FrontSide, roughness: 1, metalness: 0 });
     const mesh = new THREE.InstancedMesh(geo, mat, mine.length);
     mine.forEach((t, i) => {
       q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, t.rot);

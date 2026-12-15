@@ -57,7 +57,7 @@ export function setupEnvironment(renderer, scene) {
     uniforms: {
       tSky: { value: null },
       uRot: { value: 0 },
-      uIntensity: { value: 0.75 },
+      uIntensity: { value: 1.0 },
       uHaze: { value: new THREE.Color(0xaeb4b6) },
     },
     vertexShader: `
@@ -79,6 +79,8 @@ export function setupEnvironment(renderer, scene) {
         vec3 h = vec3(d.x * c - d.z * s, d.y, d.x * s + d.z * c);
         vec2 uv = vec2(atan(h.z, h.x) * 0.15915494 + 0.5, asin(clamp(h.y, -1.0, 1.0)) * 0.31830989 + 0.5);
         vec3 col = texture2D(tSky, uv).rgb * uIntensity;
+        // 冬天晴空在照片裡是偏淡的藍，不是深而飽和的藍
+        col = mix(vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), col, 0.72);
         // 仰角 0° 以下全是霧，往上到約 7° 漸漸散去
         float haze = 1.0 - smoothstep(0.0, 0.12, d.y);
         col = mix(col, uHaze, haze * 0.92);

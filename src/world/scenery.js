@@ -36,7 +36,7 @@ export function buildScenery(scene, terrain) {
 
   // 枯草叢：鐵道兩側 6–90 m 的帶狀範圍（玩家視線最常停留的地方）
   const tufts = [];
-  for (let i = 0; i < 26000; i++) {
+  for (let i = 0; i < 60000; i++) { // 枯草原上草叢是連綿的，太稀疏會像在空地上擺道具
     const x = TRACK_X0 - 100 + rng() * (TRACK_X1 - TRACK_X0 + 200);
     const side = rng() < 0.5 ? -1 : 1;
     const d = 6 + Math.pow(rng(), 1.6) * 84;

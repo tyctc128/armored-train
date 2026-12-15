@@ -32,8 +32,8 @@ function brickTexture() {
         const k = rnd();
         // 深紅磚（依滿鐵車站的老明信片），個別磚塊有燒色差異，少數偏黑
         const dark = rnd() < 0.08 ? 0.6 : 1;
-        const R = (104 + k * 44) * dark;
-        g.fillStyle = `rgb(${R | 0},${((44 + k * 20) * dark) | 0},${((36 + k * 14) * dark) | 0})`;
+        const R = (88 + k * 34) * dark; // 風化的舊磚：偏褐、不鮮豔
+        g.fillStyle = `rgb(${R | 0},${((50 + k * 18) * dark) | 0},${((42 + k * 14) * dark) | 0})`;
         g.fillRect(x + 1.2, r * h + 1.2, w - 2.4, h - 2.4);
       }
     }
