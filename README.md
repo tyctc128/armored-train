@@ -96,6 +96,13 @@ blender -b --factory-startup -P tools/blender/horse.py
 `public/sfx/` 的音效取自[効果音ラボ](https://soundeffect-lab.info/)（裁切、調整音量後使用）。依該站規約可免費、免標示用於遊戲內，
 但**不得把音效檔單獨再散布或另作素材發布**；修改來源或裁切方式見 `src/audio.js` 的 `SAMPLES` 對照表。錄音載入前（或載入失敗）會退回程式合成音。
 
+蒸汽機關車的排汽聲（`chuff_*.mp3`）與怠速聲（`idle.mp3`）另取自 Freesound 的實錄，皆為 CC0：
+
+- 排汽聲：keithpeter「steam-train-leaving-moor-st-station」<https://freesound.org/people/keithpeter/sounds/125211/>（英國 Hall 級機關車起步，裁成一聲一聲）
+- 怠速聲：relwin「d_s480_idle」<https://freesound.org/people/relwin/sounds/686062/>（Durango & Silverton 480 號）
+
+裁切方式見 `tools/audio/cut_steam.py`（用 Blender 內建的 aud 模組，不需另裝 ffmpeg）。這兩段不是九四式裝甲列車所用機關車的錄音，只是同為蒸汽機關車的聲音。
+
 ## 目錄
 
 | 路徑 | 內容 |

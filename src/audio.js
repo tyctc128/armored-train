@@ -18,12 +18,15 @@ const SAMPLES = {
   hammer: { files: ['hammer'], jitter: 0.1 },
   bell: { files: ['bell'], jitter: 0.02 },
   ding: { files: ['ding'], jitter: 0 },
-  chuff: { files: ['chuff'], jitter: 0.08 },
+  // 蒸汽機關車的排汽聲：實錄的起步過程裁成一聲一聲（tools/audio/cut_steam.py），依轉速挑輕重
+  chuffH: { files: ['chuff_h1', 'chuff_h2', 'chuff_h3', 'chuff_h4'], jitter: 0.03 },
+  chuffM: { files: ['chuff_m1', 'chuff_m2', 'chuff_m3', 'chuff_m4'], jitter: 0.03 },
+  chuffL: { files: ['chuff_l1', 'chuff_l2', 'chuff_l3'], jitter: 0.04 },
   whistle: { files: ['whistle'], jitter: 0 },
   horse: { files: ['horse'], jitter: 0.05 },
 };
 const LOOP_ROLLING = 'rolling';
-const LOOP_IDLE = 'idle'; // 停車時機車的空氣泵聲
+const LOOP_IDLE = 'idle'; // 停車時機車的嘶汽聲（實錄，見 tools/audio/cut_steam.py）
 
 // WebAudio 3D 音效：全部 3D 定位，並依距離以音速延遲、以低通模擬空氣吸收。
 // 錄音載入前（或載入失敗）退回程式合成音。
@@ -60,6 +63,9 @@ export class Audio3D {
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.loop = true;
+      // MP3 解碼後頭尾各有一小段編碼補白，循環時避開，才不會每圈頓一下
+      src.loopStart = 0.08;
+      src.loopEnd = buf.duration - 0.08;
       const p = ctx.createPanner();
       p.panningModel = 'equalpower';
       p.distanceModel = 'inverse';
@@ -228,12 +234,21 @@ export class Audio3D {
       this.rolling.g.gain.setTargetAtTime(Math.min(1, v / 12) * 0.7 * near, t, 0.3);
       this.rolling.src.playbackRate.setTargetAtTime(0.7 + Math.min(v, 17) / 30, t, 0.3);
     }
-    if (v < 0.1 && this.idle) return; // 停車時由怠速聲代替排汽聲
-    const rate = v < 0.1 ? 0.6 : (4 * v) / (2 * Math.PI * 0.69);
+    // 負荷：加速時汽門全開、排汽又重又響；等速時較輕；減速（收汽門滑行）時幾乎沒有排汽聲
+    const acc = (v - (this.lastV ?? v)) / Math.max(dt, 1e-3);
+    this.lastV = v;
+    this.load = (this.load ?? 0.5) + ((acc > 0.04 ? 1 : acc < -0.04 ? 0.1 : 0.45) - (this.load ?? 0.5)) * Math.min(1, dt * 1.5);
+    if (v < 0.1) {
+      this.chuffT = 0; // 一起步就排出第一聲
+      if (this.idle) return; // 停車時由怠速聲代替排汽聲
+    }
+    // 每轉 4 聲（兩汽缸、雙動）；轉速高到分不出一聲一聲時不再加快，交給輪軌聲
+    const beat = Math.min(7, Math.max(0.7, (4 * v) / (2 * Math.PI * 0.69)));
     this.chuffT -= dt;
     if (this.chuffT <= 0) {
-      this.chuffT = 1 / Math.max(0.6, rate);
-      this.play('chuff', locoPos, v < 0.1 ? 0.25 : 0.5 + v / 30);
+      this.chuffT = 1 / beat;
+      const type = beat < 1.7 ? 'chuffH' : beat < 3.4 ? 'chuffM' : 'chuffL';
+      this.play(type, locoPos, (0.1 + 0.9 * this.load) * (beat < 1.7 ? 1.0 : 0.8), beat > 4.5 ? 1 + (beat - 4.5) * 0.04 : 1);
     }
   }
 }
@@ -241,7 +256,7 @@ export class Audio3D {
 // 近距離才聽得到的小聲音（衰減起點較近）
 const NEAR_TYPES = new Set(['mg', 'click', 'clank', 'mgReload', 'hammer']);
 // 沒有對應合成音的種類，退回相近的合成音
-const FALLBACK = { explosionBig: 'explosion', hit: 'ping', mgReload: 'clank', hammer: 'clank', ding: 'bell', whistle: 'bell' };
+const FALLBACK = { chuffH: 'chuff', chuffM: 'chuff', chuffL: 'chuff', explosionBig: 'explosion', hit: 'ping', mgReload: 'clank', hammer: 'clank', ding: 'bell', whistle: 'bell' };
 
 const RECIPES = {
   cannon(a, out, t0, gain, cut) {
